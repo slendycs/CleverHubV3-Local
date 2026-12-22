@@ -1,0 +1,18 @@
+{
+  "domain": "cleverhub",
+  "name": "CleverHub Local",
+  "version": "0.1.0",
+  "config_flow": true,
+  "documentation": "https://gitlab.slendycs.netcraze.pro/slendycs/cleverhubv3-local",
+  "issue_tracker": "https://gitlab.slendycs.netcraze.pro/slendycs/cleverhubv3-local/-/issues",
+  "iot_class": "local_push",
+  "requirements": [],
+  "dependencies": [],
+  "codeowners": ["@slendycs"],
+  "bluetooth": [
+    {
+      "local_name": "CleverHubV3",
+      "connectable": true
+    }
+  ]
+}

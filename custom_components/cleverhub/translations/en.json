@@ -1,0 +1,74 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "CleverHub Local",
+        "description": "Local server for the CleverHub v3 hub (Aquilon InHome). Enter the IP of this Home Assistant that the hub can reach on the LAN. Detected local IP: {local_ip} (host {hostname}).",
+        "data": {
+          "server_host": "Home Assistant IP for the hub",
+          "server_port": "Server TCP port (same as cloud)",
+          "znp_port": "ZNP bridge TCP port for ZHA",
+          "provision_mode": "Hub provisioning method"
+        }
+      },
+      "ble_select": {
+        "title": "Select {name} hub",
+        "description": "Discovered CleverHub devices. If your hub is missing, put it into pairing mode (button) and choose manual MAC input.",
+        "data": {
+          "address": "Bluetooth device"
+        }
+      },
+      "ble_manual": {
+        "title": "Hub {name} MAC address",
+        "description": "Enter the hub Bluetooth MAC address (e.g. <HUB_BLE_MAC>). The hub must be in pairing mode.",
+        "data": {
+          "ble_address": "MAC address"
+        }
+      },
+      "ble_provision": {
+        "title": "Bluetooth provisioning",
+        "description": "Put the {name} hub ({address}) into pairing mode and press Pair. The integration will send the server address {host}:{port} and wait for the hub connection (up to 25 seconds).",
+        "data": {}
+      },
+      "manual": {
+        "title": "Manual provisioning",
+        "description": "The server is ready on {host}:{port}. Point the hub to this address:\n\n1) BLE commands si{host} and sp{port} (see README);\n2) router DNS override services.cleverlife.pro -> {host}.\n\nOnce the hub is connected, add the ZHA integration with serial port {znp_url}.\n\nPress Submit to save.",
+        "data": {}
+      },
+      "bluetooth_confirm": {
+        "title": "Discovered {name}",
+        "description": "Found {name} hub ({address}). Press Configure to bind it to this Home Assistant ({host}:{port}).",
+        "data": {}
+      }
+    },
+    "error": {
+      "invalid_host": "Enter a valid IP address or hostname.",
+      "invalid_address": "Invalid MAC address. Format: AA:BB:CC:DD:EE:FF",
+      "cannot_listen": "Cannot bind the TCP port. It may be busy or unavailable inside the Home Assistant container.",
+      "provision_failed": "Failed to send BLE commands to the hub. Make sure it is in pairing mode and nearby.",
+      "hub_not_connected": "Commands sent but the hub did not connect within 25 seconds. Check that the IP is reachable from the hub and retry."
+    },
+    "abort": {
+      "already_configured": "This hub/server is already configured.",
+      "cannot_listen": "Cannot bind the server TCP port.",
+      "no_address": "Bluetooth device has no address."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "hub_connected": { "name": "Hub connected" },
+      "raw_mode": { "name": "RawMode active" },
+      "znp_client_connected": { "name": "ZHA connected to ZNP" },
+      "server_running": { "name": "Server running" }
+    },
+    "sensor": {
+      "coordinator_ieee": { "name": "Coordinator IEEE" },
+      "hub_version": { "name": "Hub version" },
+      "hub_peer": { "name": "Hub connection address" },
+      "znp_rx_bytes": { "name": "ZNP received bytes" },
+      "znp_tx_bytes": { "name": "ZNP sent bytes" },
+      "sessions": { "name": "Hub sessions" },
+      "last_seen": { "name": "Last hub activity" }
+    }
+  }
+}

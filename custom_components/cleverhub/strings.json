@@ -1,0 +1,74 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "CleverHub Local",
+        "description": "Локальный сервер для хаба CleverHub v3 (Аквилон InHome). Укажите IP этого Home Assistant, доступный хабу в локальной сети. Найденный локальный IP: {local_ip} (хост {hostname}).",
+        "data": {
+          "server_host": "IP-адрес Home Assistant для хаба",
+          "server_port": "TCP-порт сервера (как у облака)",
+          "znp_port": "TCP-порт ZNP-моста для ZHA",
+          "provision_mode": "Способ привязки хаба"
+        }
+      },
+      "ble_select": {
+        "title": "Выберите хаб {name}",
+        "description": "Найденные рядом хабы CleverHub. Если нужного нет — включите на хабе режим сопряжения (кнопка) и выберите ручной ввод MAC.",
+        "data": {
+          "address": "Bluetooth-устройство"
+        }
+      },
+      "ble_manual": {
+        "title": "MAC-адрес хаба {name}",
+        "description": "Введите Bluetooth MAC-адрес хаба (например <HUB_BLE_MAC>). Хаб должен быть в режиме сопряжения.",
+        "data": {
+          "ble_address": "MAC-адрес"
+        }
+      },
+      "ble_provision": {
+        "title": "Привязка хаба по Bluetooth",
+        "description": "Переведите хаб {name} ({address}) в режим сопряжения кнопкой и нажмите «Привязать». Интеграция отправит хабу адрес {host}:{port}, затем будет ждать его подключения (до 25 секунд).",
+        "data": {}
+      },
+      "manual": {
+        "title": "Ручная привязка хаба",
+        "description": "Сервер готов принимать хаб на {host}:{port}. Перенаправьте хаб на этот адрес одним из способов:\n\n1) BLE-командами si{host} и sp{port} (см. README);\n2) DNS-переопределением services.cleverlife.pro -> {host} на роутере.\n\nПосле подключения хаба добавьте интеграцию ZHA с портом {znp_url}.\n\nНажмите «Готово», чтобы сохранить настройки.",
+        "data": {}
+      },
+      "bluetooth_confirm": {
+        "title": "Найден {name}",
+        "description": "Обнаружен хаб {name} ({address}). Нажмите «Настроить», чтобы привязать его к этому Home Assistant ({host}:{port}).",
+        "data": {}
+      }
+    },
+    "error": {
+      "invalid_host": "Укажите корректный IP-адрес или имя хоста.",
+      "invalid_address": "Некорректный MAC-адрес. Формат: AA:BB:CC:DD:EE:FF",
+      "cannot_listen": "Не удалось открыть TCP-порт. Возможно, он занят или недоступен в контейнере Home Assistant.",
+      "provision_failed": "Не удалось отправить BLE-команды хабу. Убедитесь, что хаб в режиме сопряжения и находится рядом.",
+      "hub_not_connected": "Команды отправлены, но хаб не подключился за 25 секунд. Проверьте, что указанный IP доступен хабу, и повторите."
+    },
+    "abort": {
+      "already_configured": "Этот хаб/сервер уже настроен.",
+      "cannot_listen": "Не удалось открыть TCP-порт для сервера.",
+      "no_address": "Bluetooth-устройство без адреса."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "hub_connected": { "name": "Хаб на связи" },
+      "raw_mode": { "name": "RawMode активен" },
+      "znp_client_connected": { "name": "ZHA подключена к ZNP" },
+      "server_running": { "name": "Сервер запущен" }
+    },
+    "sensor": {
+      "coordinator_ieee": { "name": "IEEE координатора" },
+      "hub_version": { "name": "Версия хаба" },
+      "hub_peer": { "name": "Адрес подключения хаба" },
+      "znp_rx_bytes": { "name": "ZNP получено байт" },
+      "znp_tx_bytes": { "name": "ZNP отправлено байт" },
+      "sessions": { "name": "Сессий хаба" },
+      "last_seen": { "name": "Последняя активность хаба" }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+# Исследовательские артефакты (большие дампы, pcap, логи)
+artifacts/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Прочее
+*.log
+*.db
+*.sqlite
+.DS_Store
+
+# Obsidian
+.obsidian/

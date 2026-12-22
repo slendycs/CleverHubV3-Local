@@ -28,6 +28,7 @@ Home Assistant без облака, по возможности без пере�
 | Скрипты исследования | `artifacts/scripts/` (содержат старые пути `/tmp/opencode` — адаптировать) |
 | Актуальные утилиты | `tools/` (`mitm_up/down.sh`, `ble_provision.py`, `znp_test.py`, ARP-скрипты) |
 | HA-интеграция | `custom_components/cleverhub/` (+ `hacs.json`) |
+| Git-репозитории | GitLab `slendycs/cleverhubv3-local`, GitHub `slendycs/CleverHubV3-Local` |
 | Прошивка APK и строки Qt/QML | `artifacts/apk/` |
 | Сегменты ELF/дизассемблер | `artifacts/analysis/` |
 
@@ -102,14 +103,29 @@ Home Assistant без облака, по возможности без пере�
    NVRAM занимает минуты из-за ~100 мс RTT RawMode-туннеля.
 
 Также сделано (23.12.2026):
-- GitLab-репозиторий `slendycs/cleverhubv3-local` (id 36, public), ветка `main`,
-  тег/релиз `v0.1.0`; пользовательский `README.md`, `LICENSE`, `.gitignore`
-  (артефакты и `.obsidian` не коммитятся). Push — от `opencode`.
+- Репозитории (public, ветка `main`, теги `v0.1.0` и `v0.1.1`):
+  - GitLab (origin): `https://gitlab.slendycs.netcraze.pro/slendycs/cleverhubv3-local`
+    (проект id 36, push от `opencode` через локальный credential.helper);
+  - GitHub (`github`): `https://github.com/slendycs/CleverHubV3-Local`
+    (fetch по HTTPS, push по SSH `git@github.com:slendycs/CleverHubV3-Local.git`
+    ключом `~/.ssh/github`, т.к. HTTPS-push без GitHub-токена не работает).
+  - HACS/пользователи подключают GitHub-репозиторий как Custom Repository.
+- В `README.md` добавлено официальное изображение Аквилон InHome
+  (`docs/images/inhome-hub.jpg`), версия интеграции `0.1.1`.
 - BLE-привязка через UI HA проверена: интеграция найдена по Bluetooth
   (`source: bluetooth`, `ble_address: <HUB_BLE_MAC>`).
 - Перезапуск HA проверен: хаб переподключается, ZHA в состоянии `loaded`,
   RawMode/ZHA active.
 - Исправлен парсинг `hub_version` (убраны служебные байты).
+- **Текущее состояние HA (23.12.2026, после удаления для теста установки):**
+  запись `cleverhub` удалена из HA, папка
+  `custom_components/cleverhub` удалена с OrangePi; порты 54321/6638 свободны.
+  Запись ZHA оставлена (переподключится после установки интеграции). Хаб
+  по-прежнему настроен на `<HA_IP>:54321` (в NVS) и ретраит подключение;
+  пользователь проходит установку через HACS с GitHub.
+- Важно: при `git push` в GitHub локальный credential.helper репозитория
+  настроен на GitLab-токен opencode, поэтому для GitHub используется SSH
+  (`GIT_SSH_COMMAND='ssh -i ~/.ssh/github ...'` или pushurl SSH).
 
 Осталось (опционально): кнопка перепривязки BLE, смена стандартного
 Zigbee-ключа (ZHA предупредила про insecure Z2M key).

@@ -101,13 +101,18 @@ Home Assistant без облака, по возможности без пере�
    сеть сформирована (`zigbee.db`), статус `loaded`. Первичный setup/чтение
    NVRAM занимает минуты из-за ~100 мс RTT RawMode-туннеля.
 
-Осталось:
-- упаковать в git-репозиторий (GitLab) с тегом/релизом для HACS;
-- проверить BLE-ветку config flow через UI HA (сам BLE-обмен уже проверен
-  `tools/ble_provision.py`);
-- проверить перезапуск HA/OrangePi (хаб переподключается, ZHA поднимается);
-- пользовательский README для HACS, опционально кнопка перепривязки и смена
-  стандартного Zigbee-ключа (ZHA предупредила про insecure Z2M key).
+Также сделано (23.12.2026):
+- GitLab-репозиторий `slendycs/cleverhubv3-local` (id 36, public), ветка `main`,
+  тег/релиз `v0.1.0`; пользовательский `README.md`, `LICENSE`, `.gitignore`
+  (артефакты и `.obsidian` не коммитятся). Push — от `opencode`.
+- BLE-привязка через UI HA проверена: интеграция найдена по Bluetooth
+  (`source: bluetooth`, `ble_address: <HUB_BLE_MAC>`).
+- Перезапуск HA проверен: хаб переподключается, ZHA в состоянии `loaded`,
+  RawMode/ZHA active.
+- Исправлен парсинг `hub_version` (убраны служебные байты).
+
+Осталось (опционально): кнопка перепривязки BLE, смена стандартного
+Zigbee-ключа (ZHA предупредила про insecure Z2M key).
 
 Резервный вариант: отдельный Zigbee-координатор (Sonoff ZBDongle-E/P,
 SLZB-06) — в аккаунте 0 устройств, миграция не нужна.

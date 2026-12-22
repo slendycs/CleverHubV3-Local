@@ -8,6 +8,10 @@
 протокола CleverHub, переводит Zigbee-подсистему хаба в RawMode и отдаёт
 координатор **TI CC2652P7 (Z-Stack)** в ZHA через локальный TCP-порт.
 
+![CleverHub v3 / InHome](docs/images/inhome-hub.jpg)
+
+*Официальное изображение Аквилон InHome из поста о запуске хабов CleverHub v3.*
+
 ## Возможности
 
 - Эмуляция облачного сервера CleverHub (handshake, keepalive, RawMode).

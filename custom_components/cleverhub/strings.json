@@ -20,7 +20,7 @@
       },
       "ble_manual": {
         "title": "MAC-адрес хаба {name}",
-        "description": "Введите Bluetooth MAC-адрес хаба (например <HUB_BLE_MAC>). Хаб должен быть в режиме сопряжения.",
+        "description": "Введите Bluetooth MAC-адрес хаба (например AA:BB:CC:DD:EE:FF). Хаб должен быть в режиме сопряжения.",
         "data": {
           "ble_address": "MAC-адрес"
         }

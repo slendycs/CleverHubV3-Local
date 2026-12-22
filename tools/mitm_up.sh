@@ -1,16 +1,26 @@
 #!/usr/bin/env bash
-# Поднять временный MITM-перехват хаба (ARP poison + DNAT на локальный cleverhubd).
-# Root-команды выполняются через привилегированный docker-контейнер (пользователь в группе docker).
+# Поднять временный MITM-перехват хаба (ARP poison + DNAT на локальный сервер).
+# Root-команды выполняются через привилегированный docker-контейнер
+# (пользователь в группе docker).
+#
+# Обязательные переменные окружения (значения этой сети в репозиторий не входят):
+#   IFACE (по умолчанию wlan0), HUB_IP, HUB_MAC, OUR_IP, OUR_MAC,
+#   GW_IP, GW_MAC
+# Необязательные: LOCAL_PORT (15433), TARGET_IP (OUR_IP), TARGET_PORT (LOCAL_PORT)
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-IFACE=<IFACE>
-HUB_IP=<HUB_IP>
-OUR_IP="${OUR_IP:-<LAPTOP_IP>}"
+IFACE="${IFACE:-wlan0}"
+: "${HUB_IP:?задайте HUB_IP}"
+: "${HUB_MAC:?задайте HUB_MAC}"
+: "${OUR_IP:?задайте OUR_IP}"
+: "${OUR_MAC:?задайте OUR_MAC}"
+: "${GW_IP:?задайте GW_IP}"
+: "${GW_MAC:?задайте GW_MAC}"
 LOCAL_PORT="${LOCAL_PORT:-15433}"
 TARGET_IP="${TARGET_IP:-$OUR_IP}"
 TARGET_PORT="${TARGET_PORT:-$LOCAL_PORT}"
-IMAGE=moby/buildkit:buildx-stable-1
+IMAGE="${IMAGE:-moby/buildkit:buildx-stable-1}"
 CHROOT=(docker run --rm --privileged --net=host --pid=host -v /:/host
         --entrypoint /usr/sbin/chroot "$IMAGE" /host)
 
@@ -37,5 +47,8 @@ echo "[mitm] ARP poison..."
 docker rm -f cleverhub-arp-poison >/dev/null 2>&1 || true
 docker run -d --name cleverhub-arp-poison --privileged --net=host --pid=host \
   -v /:/host --entrypoint /usr/sbin/chroot "$IMAGE" /host \
-  /usr/bin/python3 "$PROJECT_DIR/tools/arp_poison_hub.py" >/dev/null
-echo "[mitm] up: hub ${HUB_IP} -> ${TARGET_IP}:${TARGET_PORT}"
+  /usr/bin/python3 "$PROJECT_DIR/tools/arp_poison_hub.py" \
+  --iface "$IFACE" --our-mac "$OUR_MAC" \
+  --hub-ip "$HUB_IP" --hub-mac "$HUB_MAC" \
+  --gw-ip "$GW_IP" --gw-mac "$GW_MAC" >/dev/null
+echo "[mitm] up: hub ${HUB_IP} -> ${TARGET_IP}:${TARGET_PORT} (iface ${IFACE})"

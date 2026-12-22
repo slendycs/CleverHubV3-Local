@@ -138,7 +138,7 @@ SLZB-06) — в аккаунте 0 устройств, миграция не н�
 - Custom component: `custom_components/cleverhub/` (`hub_server.py` — ядро без
   HA-зависимостей, `ble.py` — BLE-привязка, `config_flow.py`, sensors/binary
   sensors). `hacs.json` в корне.
-- Деплой: OrangePi (`ssh OrangePi`, `<HA_IP>`, порт 228) →
+- Деплой: OrangePi (локальный HA-хост; параметры SSH в репозитории не фиксируются) →
   `/mnt/hdd/services/home-assistant/custom_components/cleverhub/`.
   HA 2026.11.2 в docker (`network_mode: host`, privileged, `/run/dbus` и
   `/dev/rfkill` проброшены). Конфиг HA: `/mnt/hdd/services/home-assistant`.
@@ -160,7 +160,7 @@ SLZB-06) — в аккаунте 0 устройств, миграция не н�
   Для sudo-операций использовать доступный пользователю способ; не оставлять
   пароль в файлах проекта.
 - **Сеть после MITM всегда восстанавливать**: убить `tcpdump`/прокси/ARP-poison,
-  удалить правила `iptables` для `.38`/`.77`, восстановить ARP (реальный MAC
+  удалить правила `iptables` для адресов хаба/телефона (задаются в `tools/` через переменные окружения), восстановить ARP (реальный MAC
   роутера `<ROUTER_MAC>`, реальный MAC хаба `<HUB_WIFI_MAC>`), вернуть
   `send_redirects=1`. Проверять `pgrep`, `iptables -S`, `ping`.
 - При перехвате помнить про **conntrack**: NAT/DNAT работает только с новыми

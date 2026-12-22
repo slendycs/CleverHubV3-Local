@@ -8,7 +8,7 @@
 | OrangePi (HA, `<IFACE>`) | `<HA_IP>` | `<HA_HOST_MAC>` |
 | Роутер | `<ROUTER_IP>` | `<ROUTER_MAC>` |
 | Хаб | `<HUB_IP>` | `<HUB_WIFI_MAC>` |
-| Телефон (Телефон) | `<PHONE_IP>` | `<PHONE_MAC>` |
+| Телефон | `<PHONE_IP>` | `<PHONE_MAC>` |
 
 Сервер хаба: `services.cleverlife.pro:54321` (`135.106.169.138`).
 WS приложения: `ws://services.cleverlife.pro:19099`, HTTP API: `:19532`.
@@ -37,17 +37,22 @@ WS приложения: `ws://services.cleverlife.pro:19099`, HTTP API: `:19532
 нужен только для исследований/отладки. На ноутбуке подготовлены скрипты:
 
 ```bash
-# перенаправить хаб на локальный сервер на ноутбуке (<LAPTOP_IP>:15433):
+# параметры конкретной сети задаются через переменные окружения (пример):
+export IFACE=<IFACE> HUB_IP=<HUB_IP> HUB_MAC=<HUB_WIFI_MAC> \
+       OUR_IP=<LAPTOP_IP> OUR_MAC=<LAPTOP_MAC> \
+       GW_IP=<ROUTER_IP> GW_MAC=<ROUTER_MAC>
+
+# перенаправить хаб на локальный сервер на ноутбуке (OUR_IP:15433):
 bash tools/mitm_up.sh
-# или сразу на интеграцию на OrangePi (<HA_IP>:54321):
+# или сразу на интеграцию на HA-хосте (<HA_IP>:54321):
 TARGET_IP=<HA_IP> TARGET_PORT=54321 bash tools/mitm_up.sh
 
-# снять правила/ARP (для варианта с OrangePi передать те же TARGET_IP/TARGET_PORT):
+# снять правила/ARP (передать те же переменные и TARGET_IP/TARGET_PORT):
 TARGET_IP=<HA_IP> TARGET_PORT=54321 bash tools/mitm_down.sh
 ```
 
 - Для DNAT на OrangePi на ноутбуке уже работает `POSTROUTING MASQUERADE` для
-  `.77`, поэтому OrangePi видит источником ноутбука и отвечает обратно через
+  адреса хаба (`<HUB_IP>`), поэтому OrangePi видит источником ноутбука и отвечает обратно через
   conntrack (хаб видит ответ от `135.106.169.138:54321`).
 - Root-команды скрипты выполняют через привилегированный docker-контейнер
   (`moby/buildkit:buildx-stable-1`, chroot `/host`), а не через `sudo`/`pkexec`.
@@ -104,13 +109,13 @@ python и tcpdump — бинарники хоста через chroot. На хо
 1. Убить `tcpdump`, MITM-прокси, ARP-poison процессы (проверить `pgrep -af`).
 2. Удалить правила:
    - `PREROUTING ... DNAT ...:15433`;
-   - `POSTROUTING ... MASQUERADE` для `.38`/`.77`;
-   - `FORWARD ... ACCEPT` для `.38`/`.77`.
+   - `POSTROUTING ... MASQUERADE` для адресов телефона/хаба;
+   - `FORWARD ... ACCEPT` для адресов телефона/хаба.
 3. Восстановить ARP:
    - отправить хабу и телефону ARP-ответ с реальным MAC роутера
      `<ROUTER_MAC>`;
    - отправить роутеру ARP-ответ, что `<HUB_IP>` имеет реальный MAC
      `<HUB_WIFI_MAC>`;
-   - удалить статический neighbor для `.77`, если ставили `nud permanent`.
+   - удалить статический neighbor для `<HUB_IP>`, если ставили `nud permanent`.
 4. Вернуть `send_redirects=1` на `all` и `<IFACE>`.
 5. Проверить `ping` хаба/телефона и отсутствие лишних правил/процессов.

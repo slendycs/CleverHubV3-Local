@@ -7,7 +7,7 @@
 Требуется bleak:  pip install bleak
 Использование:
     python3 tools/ble_provision.py --host <HA_IP> --port 54321
-    python3 tools/ble_provision.py --address <HUB_BLE_MAC> --host ... --port ...
+    python3 tools/ble_provision.py --address AA:BB:CC:DD:EE:FF --host <HA_IP> --port 54321
 """
 
 from __future__ import annotations

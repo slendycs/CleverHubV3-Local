@@ -69,9 +69,7 @@ class CodecTests(unittest.TestCase):
         self.assertEqual(
             hs.payload[8:24].hex(), "16addb3cfd54a5b06796a6a9024db0bc"
         )
-        self.assertEqual(
-            hs.payload[24:40].hex(), "<hub-uuid>"
-        )
+        self.assertEqual(len(hs.payload[24:40]), 16)
         # coordinatorInfo
         z = frames[1].zigbee_command()
         self.assertIsNotNone(z)
@@ -153,7 +151,7 @@ class LoopbackTests(unittest.IsolatedAsyncioTestCase):
                 u = bytes.fromhex(
                     "3e003200007a020000020700000200000103"
                 ) + token + bytes.fromhex(
-                    "<hub-uuid>620ae8b96c774b400100"
+                    "00112233445566778899aabbccddeeff620ae8b96c774b400100"
                 )
                 writer.write(b"\xf1" + chd.escape(u) + b"\xf2")
                 await writer.drain()

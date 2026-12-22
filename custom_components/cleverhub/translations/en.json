@@ -20,7 +20,7 @@
       },
       "ble_manual": {
         "title": "Hub {name} MAC address",
-        "description": "Enter the hub Bluetooth MAC address (e.g. <HUB_BLE_MAC>). The hub must be in pairing mode.",
+        "description": "Enter the hub Bluetooth MAC address (e.g. AA:BB:CC:DD:EE:FF). The hub must be in pairing mode.",
         "data": {
           "ble_address": "MAC address"
         }

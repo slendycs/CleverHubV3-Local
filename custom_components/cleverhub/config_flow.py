@@ -38,13 +38,10 @@ _LOGGER = logging.getLogger(__name__)
 def _detect_local_ip() -> str:
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
-        try:
-            sock.connect(("<ROUTER_IP>", 80))
-        except OSError:
-            sock.connect(("8.8.8.8", 80))
+        sock.connect(("8.8.8.8", 80))
         return sock.getsockname()[0]
     except OSError:
-        return "<ROUTER_IP>00"
+        return "192.168.0.100"
     finally:
         sock.close()
 

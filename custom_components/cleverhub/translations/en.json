@@ -109,6 +109,11 @@
       "leds": {
         "name": "Hub LED indication"
       }
+    },
+    "light": {
+      "leds": {
+        "name": "Hub RGB LED"
+      }
     }
   }
 }

@@ -327,6 +327,8 @@ class HubState:
     button_single_count: int = 0
     button_long_count: int = 0
     leds_enabled: bool = True
+    led_rgb: tuple[int, int, int] = (0, 255, 0)
+    led_brightness: int = 255
 
 
 class HubSession:
@@ -417,6 +419,8 @@ class HubSession:
             handshaken=True,
             hub_uuid=uuid.hex(),
             leds_enabled=True,
+            led_rgb=(0, 255, 0),
+            led_brightness=255,
         )
         self.server._on_hub_handshake()
         # type=0x02 data=01 — запрос coordinatorInfo/версии (один раз!)
@@ -655,6 +659,38 @@ class HubServer:
 
     def set_leds_enabled(self, enabled: bool) -> bool:
         return self.set_led("all", on=enabled)
+
+    def set_led_rgb(
+        self, rgb: tuple[int, int, int], brightness: int = 255
+    ) -> bool:
+        """Установить RGB-цвет и яркость (0..255) через duty трёх каналов."""
+        r, g, b = (max(0, min(255, int(v))) for v in rgb)
+        brightness = max(0, min(255, int(brightness)))
+        if brightness == 0 or max(r, g, b) == 0:
+            return self.set_leds_enabled(False)
+        session = self._session
+        if session is None or session.closed or not session.handshaken:
+            return False
+        duties = [
+            round(component * brightness * LED_MAX_DUTY / (255 * 255))
+            for component in (r, g, b)
+        ]
+        ok = True
+        for idx, duty in enumerate(duties, start=1):
+            ok = self._send_led_command(
+                LCMD_SET_DUTY, idx, struct.pack("<H", duty)
+            ) and ok
+        for idx in (1, 2, 3):
+            ok = self._send_led_command(
+                LCMD_SET_ONOFF, idx, bytes([1])
+            ) and ok
+        if ok:
+            self._update_state(
+                leds_enabled=True,
+                led_rgb=(r, g, b),
+                led_brightness=brightness,
+            )
+        return ok
 
     def _on_hub_handshake(self) -> None:
         self._handshaken_event.set()

@@ -17,7 +17,7 @@ set_led:
               value: green
             - label: Синий
               value: blue
-    on:
+    "on":
       name: Включить/выключить
       selector:
         boolean:

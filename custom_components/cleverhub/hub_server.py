@@ -30,7 +30,13 @@ TYPE_KEEPALIVE = 0x05
 TYPE_SUBSYSTEM = 0x14
 
 SUBSYS_ZIGBEE = 0x03
+SUBSYS_BUTTON = 0x05
 SUBSYS_SYSTEM = 0x07
+
+BCMD_BUTTON_EVENT = 0x00
+BUTTON_SINGLE = 0x01
+BUTTON_LONG = 0x02
+BUTTON_EVENTS = {BUTTON_SINGLE: "single", BUTTON_LONG: "long"}
 
 ZCMD_SEND_UART = 0x00
 ZCMD_COORDINATOR_INFO = 0x0E
@@ -109,9 +115,7 @@ class Frame:
             return None
         return body
 
-    def zigbee_command(self) -> tuple[int, bytes] | None:
-        if self.subsystem != SUBSYS_ZIGBEE:
-            return None
+    def subsystem_command(self) -> tuple[int, bytes] | None:
         body = self.sub_body
         if not body or len(body) < 3:
             return None
@@ -121,6 +125,22 @@ class Frame:
         if len(payload) != plen:
             return None
         return cmd, payload
+
+    def zigbee_command(self) -> tuple[int, bytes] | None:
+        if self.subsystem != SUBSYS_ZIGBEE:
+            return None
+        return self.subsystem_command()
+
+    def button_event(self) -> str | None:
+        if self.subsystem != SUBSYS_BUTTON:
+            return None
+        z = self.subsystem_command()
+        if z is None:
+            return None
+        cmd, payload = z
+        if cmd != BCMD_BUTTON_EVENT or not payload:
+            return None
+        return BUTTON_EVENTS.get(payload[0], f"unknown:{payload[0]:02x}")
 
 
 def parse_u(u: bytes) -> Frame:
@@ -295,6 +315,10 @@ class HubState:
     last_seen: float | None = None
     last_error: str | None = None
     sessions: int = 0
+    last_button_event: str | None = None
+    last_button_time: float | None = None
+    button_single_count: int = 0
+    button_long_count: int = 0
 
 
 class HubSession:
@@ -395,6 +419,17 @@ class HubSession:
 
     def _handle_subsystem(self, frame: Frame) -> None:
         sub = frame.subsystem
+        if sub == SUBSYS_BUTTON:
+            event = frame.button_event()
+            if event is None:
+                _LOGGER.warning(
+                    "некорректное событие кнопки: %s",
+                    (frame.sub_body or b"").hex(),
+                )
+                return
+            _LOGGER.info("Кнопка хаба: %s", event)
+            self.server._on_button_event(event)
+            return
         if sub != SUBSYS_ZIGBEE:
             _LOGGER.debug("subsystem=0x%02x body=%s", sub, (frame.sub_body or b"").hex())
             return
@@ -506,6 +541,7 @@ class HubServer:
         self.keepalive_interval = keepalive_interval
         self._state = HubState()
         self._listeners: list[Callable[[HubState], None]] = []
+        self._button_listeners: list[Callable[[str, float], None]] = []
         self._hub_server: asyncio.AbstractServer | None = None
         self._znp_server: asyncio.AbstractServer | None = None
         self._session: HubSession | None = None
@@ -535,6 +571,34 @@ class HubServer:
                 cb(self._state)
             except Exception:  # noqa: BLE001
                 _LOGGER.exception("ошибка listener")
+
+    def add_button_listener(
+        self, callback: Callable[[str, float], None]
+    ) -> Callable[[], None]:
+        self._button_listeners.append(callback)
+
+        def _remove() -> None:
+            if callback in self._button_listeners:
+                self._button_listeners.remove(callback)
+
+        return _remove
+
+    def _on_button_event(self, event: str) -> None:
+        now = time.time()
+        changes: dict[str, object] = {
+            "last_button_event": event,
+            "last_button_time": now,
+        }
+        if event == "single":
+            changes["button_single_count"] = self._state.button_single_count + 1
+        elif event == "long":
+            changes["button_long_count"] = self._state.button_long_count + 1
+        self._update_state(**changes)
+        for cb in list(self._button_listeners):
+            try:
+                cb(event, now)
+            except Exception:  # noqa: BLE001
+                _LOGGER.exception("ошибка button listener")
 
     def _on_hub_handshake(self) -> None:
         self._handshaken_event.set()

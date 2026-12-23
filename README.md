@@ -21,6 +21,8 @@
 - Ручной режим: если Bluetooth в HA недоступен — подсказка по DNS/BLE-привязке.
 - Сущности состояния: хаб на связи, RawMode, ZHA подключена, сервер запущен,
   IEEE координатора, версия хаба, адрес хаба, счётчики ZNP, сессии.
+- События кнопки хаба: короткое/длинное нажатие приходит в HA событием
+  `cleverhub_button` и отражается сенсорами последнего нажатия и счётчиков.
 
 Проверено на прошивке хаба **2.0.0.7**, Home Assistant **2026.11.2**, ZHA
 (радио TI Z-Stack), координатор `0x00124B00443A6293`.
@@ -90,6 +92,34 @@
 | `sensor.*_znp_received_bytes` / `znp_sent_bytes` | трафик ZNP |
 | `sensor.*_hub_sessions` | число сессий хаба |
 | `sensor.*_last_hub_activity` | время последней активности |
+| `sensor.*_last_button` | последнее событие кнопки (`single` / `long`) |
+| `sensor.*_button_single_count` | счётчик коротких нажатий |
+| `sensor.*_button_long_count` | счётчик длинных нажатий |
+
+При каждом нажатии кнопки интеграция также публикует событие Home Assistant
+`cleverhub_button` с данными:
+
+```yaml
+event_type: cleverhub_button
+data:
+  entry_id: "<id записи интеграции>"
+  button: "single"   # или "long"
+  timestamp: 1797971772.0
+```
+
+Пример автоматизации:
+
+```yaml
+trigger:
+  - platform: event
+    event_type: cleverhub_button
+    event_data:
+      button: single
+action:
+  - service: light.toggle
+    target:
+      entity_id: light.kitchen
+```
 
 ## Возврат к облаку Аквилон
 

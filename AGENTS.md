@@ -49,6 +49,9 @@ Home Assistant без облака, по возможности без пере�
   флаги Alarm/DeviceError и возвращает штатную индикацию; long press (~0x420145c8)
   — payload 2 и переключение BLE advertising/stop только для состояний BleDriver
   1/2. Подробности: `docs/hardware.md`, раздел «Кнопка, RGB-индикация и звук».
+  Локальный сервер (`cleverhubd.py` и `HubServer`) разбирает subsystem 0x05
+  cmd 0 (payload 1=single, 2=long); интеграция публикует событие HA
+  `cleverhub_button` и сенсоры `last_button`/`button_single_count`/`button_long_count`.
 - Протокол хаб↔сервер: кадры `F1 ... F2` с байт-стаффингом
   `F3 01/02/03` = `F1/F2/F3`.
 - Заголовок (после снятия стаффинга), байты между `F1` и `F2` начинаются с

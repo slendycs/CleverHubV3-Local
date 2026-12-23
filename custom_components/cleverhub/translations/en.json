@@ -56,19 +56,44 @@
   },
   "entity": {
     "binary_sensor": {
-      "hub_connected": { "name": "Hub connected" },
-      "raw_mode": { "name": "RawMode active" },
-      "znp_client_connected": { "name": "ZHA connected to ZNP" },
-      "server_running": { "name": "Server running" }
+      "hub_connected": {
+        "name": "Hub connected"
+      },
+      "raw_mode": {
+        "name": "RawMode active"
+      },
+      "znp_client_connected": {
+        "name": "ZHA connected to ZNP"
+      },
+      "server_running": {
+        "name": "Server running"
+      }
     },
     "sensor": {
-      "coordinator_ieee": { "name": "Coordinator IEEE" },
-      "hub_version": { "name": "Hub version" },
-      "hub_peer": { "name": "Hub connection address" },
-      "znp_rx_bytes": { "name": "ZNP received bytes" },
-      "znp_tx_bytes": { "name": "ZNP sent bytes" },
-      "sessions": { "name": "Hub sessions" },
-      "last_seen": { "name": "Last hub activity" }
+      "coordinator_ieee": {
+        "name": "Coordinator IEEE"
+      },
+      "hub_version": {
+        "name": "Hub version"
+      },
+      "hub_peer": {
+        "name": "Hub connection address"
+      },
+      "znp_rx_bytes": {
+        "name": "ZNP received bytes"
+      },
+      "znp_tx_bytes": {
+        "name": "ZNP sent bytes"
+      },
+      "sessions": {
+        "name": "Hub sessions"
+      },
+      "last_seen": {
+        "name": "Last hub activity"
+      },
+      "last_button": "Last button press",
+      "button_single_count": "Short button presses",
+      "button_long_count": "Long button presses"
     }
   }
 }

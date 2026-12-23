@@ -104,6 +104,21 @@ class CodecTests(unittest.TestCase):
             got.extend(dec.feed(data[i : i + 3]))
         self.assertEqual(len(got), 17)
 
+    def test_button_event_frame(self):
+        body = bytes([chd.BCMD_BUTTON_EVENT, 1, 0, chd.BUTTON_SINGLE])
+        raw = chd.encode_subsystem(0x01020304, chd.SUBSYS_BUTTON, body)
+        self.assertEqual(
+            raw.hex(),
+            "f11300070000040302011405040000010001f2",
+        )
+        frames = chd.FrameDecoder().feed(raw)
+        self.assertEqual(len(frames), 1)
+        self.assertEqual(frames[0].button_event(), "single")
+        raw_long = chd.encode_subsystem(
+            5, chd.SUBSYS_BUTTON, bytes([0, 1, 0, chd.BUTTON_LONG])
+        )
+        self.assertEqual(chd.FrameDecoder().feed(raw_long)[0].button_event(), "long")
+
     def test_decoder_skips_garbage(self):
         dec = chd.FrameDecoder()
         frame = chd.encode_keepalive(7)

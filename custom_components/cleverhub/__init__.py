@@ -17,6 +17,7 @@ from .const import (
     DEFAULT_ZNP_HOST,
     DEFAULT_ZNP_PORT,
     DOMAIN,
+    EVENT_BUTTON_PRESSED,
 )
 from .hub_server import HubServer
 
@@ -111,6 +112,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             )
 
     entry.async_on_unload(server.add_listener(_on_state))
+
+    def _on_button(press_type: str, pressed_at: float) -> None:
+        hass.bus.async_fire(
+            EVENT_BUTTON_PRESSED,
+            {
+                "entry_id": entry.entry_id,
+                "button": press_type,
+                "timestamp": pressed_at,
+            },
+        )
+
+    entry.async_on_unload(server.add_button_listener(_on_button))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

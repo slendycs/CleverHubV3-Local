@@ -75,6 +75,26 @@ SENSORS: tuple[CleverHubSensorDescription, ...] = (
             else None
         ),
     ),
+    CleverHubSensorDescription(
+        key="last_button",
+        translation_key="last_button",
+        icon="mdi:gesture-tap-button",
+        value_fn=lambda s: s.last_button_event,
+    ),
+    CleverHubSensorDescription(
+        key="button_single_count",
+        translation_key="button_single_count",
+        icon="mdi:counter",
+        state_class="total_increasing",
+        value_fn=lambda s: s.button_single_count,
+    ),
+    CleverHubSensorDescription(
+        key="button_long_count",
+        translation_key="button_long_count",
+        icon="mdi:counter",
+        state_class="total_increasing",
+        value_fn=lambda s: s.button_long_count,
+    ),
 )
 
 

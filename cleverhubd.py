@@ -47,7 +47,13 @@ TYPE_KEEPALIVE = 0x05
 TYPE_SUBSYSTEM = 0x14
 
 SUBSYS_ZIGBEE = 0x03
+SUBSYS_BUTTON = 0x05
 SUBSYS_SYSTEM = 0x07
+
+BCMD_BUTTON_EVENT = 0x00
+BUTTON_SINGLE = 0x01
+BUTTON_LONG = 0x02
+BUTTON_EVENTS = {BUTTON_SINGLE: "single", BUTTON_LONG: "long"}
 
 ZCMD_SEND_UART = 0x00
 ZCMD_COORDINATOR_INFO = 0x0E
@@ -133,10 +139,8 @@ class Frame:
             return None
         return body
 
-    def zigbee_command(self) -> tuple[int, bytes] | None:
-        """(cmd, payload) для subsystem=0x03."""
-        if self.subsystem != SUBSYS_ZIGBEE:
-            return None
+    def subsystem_command(self) -> tuple[int, bytes] | None:
+        """(cmd, payload) для type=0x14: body = cmd | len16 | payload."""
         body = self.sub_body
         if not body or len(body) < 3:
             return None
@@ -147,13 +151,35 @@ class Frame:
             return None
         return cmd, payload
 
+    def zigbee_command(self) -> tuple[int, bytes] | None:
+        """(cmd, payload) для subsystem=0x03."""
+        if self.subsystem != SUBSYS_ZIGBEE:
+            return None
+        return self.subsystem_command()
+
+    def button_event(self) -> str | None:
+        """Событие кнопки (subsystem=0x05, cmd=0): single/long."""
+        if self.subsystem != SUBSYS_BUTTON:
+            return None
+        z = self.subsystem_command()
+        if z is None:
+            return None
+        cmd, payload = z
+        if cmd != BCMD_BUTTON_EVENT or not payload:
+            return None
+        return BUTTON_EVENTS.get(payload[0], f"unknown:{payload[0]:02x}")
+
     def __str__(self) -> str:  # для логов
         extra = ""
         z = self.zigbee_command()
         if z is not None:
             extra = f" zigbee_cmd=0x{z[0]:02x} zpay={len(z[1])}B"
         elif self.msg_type == TYPE_SUBSYSTEM:
-            extra = f" subsys=0x{self.subsystem or 0:02x} body={len(self.sub_body or b'')}B"
+            ev = self.button_event()
+            if ev is not None:
+                extra = f" button={ev}"
+            else:
+                extra = f" subsys=0x{self.subsystem or 0:02x} body={len(self.sub_body or b'')}B"
         return (
             f"type=0x{self.msg_type:02x} seq={self.seq} flags={self.flags} "
             f"totalLen={self.total_len} dataLen={self.data_len} "
@@ -619,6 +645,17 @@ class HubSession:
             # coordinatorInfo/версию», а не ack. Отвечать им на каждый
             # входящий кадр нельзя: хаб уходит в бесконечный цикл
             # coordinatorInfo/version. Сервер шлёт его один раз после handshake.
+            return
+        if sub == SUBSYS_BUTTON:
+            ev = frame.button_event()
+            if ev is None:
+                log.warning(
+                    "[%s] некорректное событие кнопки: %s",
+                    self.peer,
+                    (frame.sub_body or b"").hex(),
+                )
+                return
+            log.info("[%s] НАЖАТИЕ КНОПКИ: %s", self.peer, ev)
             return
         log.info(
             "[%s] subsystem=0x%02x body=%s",

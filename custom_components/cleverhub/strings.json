@@ -56,19 +56,44 @@
   },
   "entity": {
     "binary_sensor": {
-      "hub_connected": { "name": "Хаб на связи" },
-      "raw_mode": { "name": "RawMode активен" },
-      "znp_client_connected": { "name": "ZHA подключена к ZNP" },
-      "server_running": { "name": "Сервер запущен" }
+      "hub_connected": {
+        "name": "Хаб на связи"
+      },
+      "raw_mode": {
+        "name": "RawMode активен"
+      },
+      "znp_client_connected": {
+        "name": "ZHA подключена к ZNP"
+      },
+      "server_running": {
+        "name": "Сервер запущен"
+      }
     },
     "sensor": {
-      "coordinator_ieee": { "name": "IEEE координатора" },
-      "hub_version": { "name": "Версия хаба" },
-      "hub_peer": { "name": "Адрес подключения хаба" },
-      "znp_rx_bytes": { "name": "ZNP получено байт" },
-      "znp_tx_bytes": { "name": "ZNP отправлено байт" },
-      "sessions": { "name": "Сессий хаба" },
-      "last_seen": { "name": "Последняя активность хаба" }
+      "coordinator_ieee": {
+        "name": "IEEE координатора"
+      },
+      "hub_version": {
+        "name": "Версия хаба"
+      },
+      "hub_peer": {
+        "name": "Адрес подключения хаба"
+      },
+      "znp_rx_bytes": {
+        "name": "ZNP получено байт"
+      },
+      "znp_tx_bytes": {
+        "name": "ZNP отправлено байт"
+      },
+      "sessions": {
+        "name": "Сессий хаба"
+      },
+      "last_seen": {
+        "name": "Последняя активность хаба"
+      },
+      "last_button": "Последнее нажатие кнопки",
+      "button_single_count": "Коротких нажатий кнопки",
+      "button_long_count": "Длинных нажатий кнопки"
     }
   }
 }

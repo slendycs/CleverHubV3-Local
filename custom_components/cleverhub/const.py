@@ -6,7 +6,7 @@ from datetime import timedelta
 
 DOMAIN = "cleverhub"
 NAME = "CleverHub Local"
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 
 DEFAULT_SERVER_HOST = "0.0.0.0"
 DEFAULT_SERVER_PORT = 54321
@@ -32,3 +32,4 @@ BLE_CHAR_UUID = "0000abf1-0000-1000-8000-00805f9b34fb"
 SCAN_INTERVAL = timedelta(seconds=30)
 
 SIGNAL_STATE_UPDATED = f"{DOMAIN}_state_updated"
+EVENT_BUTTON_PRESSED = f"{DOMAIN}_button"

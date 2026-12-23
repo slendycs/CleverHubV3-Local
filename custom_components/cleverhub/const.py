@@ -6,7 +6,7 @@ from datetime import timedelta
 
 DOMAIN = "cleverhub"
 NAME = "CleverHub Local"
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 
 DEFAULT_SERVER_HOST = "0.0.0.0"
 DEFAULT_SERVER_PORT = 54321

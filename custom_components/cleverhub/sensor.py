@@ -78,6 +78,8 @@ SENSORS: tuple[CleverHubSensorDescription, ...] = (
     CleverHubSensorDescription(
         key="last_button",
         translation_key="last_button",
+        device_class=SensorDeviceClass.ENUM,
+        options=["single", "long"],
         icon="mdi:gesture-tap-button",
         value_fn=lambda s: s.last_button_event,
     ),

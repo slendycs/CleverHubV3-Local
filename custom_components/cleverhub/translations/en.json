@@ -91,9 +91,19 @@
       "last_seen": {
         "name": "Last hub activity"
       },
-      "last_button": "Last button press",
-      "button_single_count": "Short button presses",
-      "button_long_count": "Long button presses"
+      "last_button": {
+        "name": "Last button press",
+        "state": {
+          "single": "Short press",
+          "long": "Long press"
+        }
+      },
+      "button_single_count": {
+        "name": "Short button presses"
+      },
+      "button_long_count": {
+        "name": "Long button presses"
+      }
     }
   }
 }

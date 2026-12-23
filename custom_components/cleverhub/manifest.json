@@ -1,7 +1,7 @@
 {
   "domain": "cleverhub",
   "name": "CleverHub Local",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "config_flow": true,
   "documentation": "https://gitlab.slendycs.netcraze.pro/slendycs/cleverhubv3-local",
   "issue_tracker": "https://gitlab.slendycs.netcraze.pro/slendycs/cleverhubv3-local/-/issues",

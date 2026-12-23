@@ -52,9 +52,8 @@ Home Assistant без облака, по возможности без пере�
   Локальный сервер (`cleverhubd.py` и `HubServer`) разбирает subsystem 0x05
   cmd 0 (payload 1=single, 2=long); интеграция публикует событие HA
   `cleverhub_button` и сенсоры `last_button`/`button_single_count`/`button_long_count`.
-  LED-подсистема 0x02 (`extractLedRaw`) доступна через switch «Подсветка»,
-  RGB-light (цвет/яркость через setDuty) и сервис `cleverhub.set_led`
-  (setOnOff/setDuty/setChangeSpeed; см. протокол).
+  LED-подсистема 0x02 (`extractLedRaw`) доступна через RGB-light (цвет/яркость
+  через setDuty) и сервис `cleverhub.set_led` (setOnOff/setDuty/setChangeSpeed).
 - Протокол хаб↔сервер: кадры `F1 ... F2` с байт-стаффингом
   `F3 01/02/03` = `F1/F2/F3`.
 - Заголовок (после снятия стаффинга), байты между `F1` и `F2` начинаются с

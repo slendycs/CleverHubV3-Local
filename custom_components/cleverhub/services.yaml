@@ -1,0 +1,36 @@
+set_led:
+  name: Управление LED-подсветкой
+  description: Отправить хабу команду LED-подсистемы (on/off, яркость, скорость мигания).
+  fields:
+    led:
+      name: Канал
+      description: red / green / blue / all
+      default: all
+      selector:
+        select:
+          options:
+            - label: Все каналы
+              value: all
+            - label: Красный
+              value: red
+            - label: Зелёный
+              value: green
+            - label: Синий
+              value: blue
+    on:
+      name: Включить/выключить
+      selector:
+        boolean:
+    duty:
+      name: Яркость (duty)
+      description: 0..767 (0x2ff)
+      selector:
+        number:
+          min: 0
+          max: 767
+    speed:
+      name: Скорость мигания
+      selector:
+        number:
+          min: 0
+          max: 65535

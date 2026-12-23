@@ -29,9 +29,16 @@ TYPE_HANDSHAKE = 0x02
 TYPE_KEEPALIVE = 0x05
 TYPE_SUBSYSTEM = 0x14
 
+SUBSYS_LED = 0x02
 SUBSYS_ZIGBEE = 0x03
 SUBSYS_BUTTON = 0x05
 SUBSYS_SYSTEM = 0x07
+
+LCMD_SET_ONOFF = 0x00
+LCMD_SET_DUTY = 0x01
+LCMD_SET_SPEED = 0x02
+LED_MAX_DUTY = 0x2FF
+LED_INDEX = {"red": 1, "green": 2, "blue": 3}
 
 BCMD_BUTTON_EVENT = 0x00
 BUTTON_SINGLE = 0x01
@@ -319,6 +326,7 @@ class HubState:
     last_button_time: float | None = None
     button_single_count: int = 0
     button_long_count: int = 0
+    leds_enabled: bool = True
 
 
 class HubSession:
@@ -408,6 +416,7 @@ class HubSession:
         self.server._update_state(
             handshaken=True,
             hub_uuid=uuid.hex(),
+            leds_enabled=True,
         )
         self.server._on_hub_handshake()
         # type=0x02 data=01 — запрос coordinatorInfo/версии (один раз!)
@@ -599,6 +608,53 @@ class HubServer:
                 cb(event, now)
             except Exception:  # noqa: BLE001
                 _LOGGER.exception("ошибка button listener")
+
+    def _send_led_command(self, cmd: int, led: int, payload: bytes = b"") -> bool:
+        session = self._session
+        if session is None or session.closed or not session.handshaken:
+            return False
+        body = bytes([cmd, led, len(payload)]) + payload
+        session.send(encode_subsystem(session.next_seq(), SUBSYS_LED, body))
+        return True
+
+    def set_led(
+        self,
+        led: str = "all",
+        on: bool | None = None,
+        duty: int | None = None,
+        speed: int | None = None,
+    ) -> bool:
+        """Отправить LED-команды хабу (led: red/green/blue/all)."""
+        if led == "all":
+            leds = [1, 2, 3]
+        elif led in LED_INDEX:
+            leds = [LED_INDEX[led]]
+        else:
+            return False
+        if on is None and duty is None and speed is None:
+            return False
+        ok = True
+        for idx in leds:
+            if on is not None:
+                ok = self._send_led_command(
+                    LCMD_SET_ONOFF, idx, bytes([1 if on else 0])
+                ) and ok
+            if duty is not None:
+                value = max(0, min(LED_MAX_DUTY, int(duty)))
+                ok = self._send_led_command(
+                    LCMD_SET_DUTY, idx, struct.pack("<H", value)
+                ) and ok
+            if speed is not None:
+                value = max(0, min(0xFFFF, int(speed)))
+                ok = self._send_led_command(
+                    LCMD_SET_SPEED, idx, struct.pack("<H", value)
+                ) and ok
+        if ok and led == "all" and on is not None and duty is None and speed is None:
+            self._update_state(leds_enabled=bool(on))
+        return ok
+
+    def set_leds_enabled(self, enabled: bool) -> bool:
+        return self.set_led("all", on=enabled)
 
     def _on_hub_handshake(self) -> None:
         self._handshaken_event.set()

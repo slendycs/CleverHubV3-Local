@@ -104,6 +104,11 @@
       "button_long_count": {
         "name": "Long button presses"
       }
+    },
+    "switch": {
+      "leds": {
+        "name": "Hub LED indication"
+      }
     }
   }
 }

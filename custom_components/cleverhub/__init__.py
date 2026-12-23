@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import logging
 
+import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import config_validation as cv
 
 from .const import (
     CONF_SERVER_HOST,
@@ -18,14 +21,57 @@ from .const import (
     DEFAULT_ZNP_PORT,
     DOMAIN,
     EVENT_BUTTON_PRESSED,
+    SERVICE_SET_LED,
 )
 from .hub_server import HubServer
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR, Platform.SWITCH]
 
 DATA_PENDING_SERVER = "pending_server"
+
+SET_LED_SCHEMA = vol.Schema(
+    {
+        vol.Optional("led", default="all"): vol.In(
+            ["red", "green", "blue", "all"]
+        ),
+        vol.Optional("on"): cv.boolean,
+        vol.Optional("duty"): vol.All(
+            vol.Coerce(int), vol.Range(min=0, max=0x2FF)
+        ),
+        vol.Optional("speed"): vol.All(
+            vol.Coerce(int), vol.Range(min=0, max=0xFFFF)
+        ),
+    }
+)
+
+
+async def _async_set_led(hass: HomeAssistant, call: ServiceCall) -> None:
+    store = hass.data.get(DOMAIN, {})
+    servers = [v for v in store.values() if isinstance(v, HubServer)]
+    if not servers:
+        raise HomeAssistantError("CleverHub сервер не запущен")
+    data = call.data
+    if (
+        data.get("on") is None
+        and data.get("duty") is None
+        and data.get("speed") is None
+    ):
+        raise HomeAssistantError("Укажите on, duty или speed")
+    sent = False
+    for server in servers:
+        sent = (
+            server.set_led(
+                data.get("led", "all"),
+                on=data.get("on"),
+                duty=data.get("duty"),
+                speed=data.get("speed"),
+            )
+            or sent
+        )
+    if not sent:
+        raise HomeAssistantError("Хаб не подключён или не прошёл handshake")
 
 
 def _server_matches(server: HubServer, data: dict) -> bool:
@@ -124,6 +170,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
 
     entry.async_on_unload(server.add_button_listener(_on_button))
+
+    if not hass.services.has_service(DOMAIN, SERVICE_SET_LED):
+        async def _handle_set_led(call: ServiceCall) -> None:
+            await _async_set_led(hass, call)
+
+        hass.services.async_register(
+            DOMAIN, SERVICE_SET_LED, _handle_set_led, schema=SET_LED_SCHEMA
+        )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

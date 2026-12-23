@@ -6,7 +6,7 @@ from datetime import timedelta
 
 DOMAIN = "cleverhub"
 NAME = "CleverHub Local"
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 
 DEFAULT_SERVER_HOST = "0.0.0.0"
 DEFAULT_SERVER_PORT = 54321
@@ -33,3 +33,4 @@ SCAN_INTERVAL = timedelta(seconds=30)
 
 SIGNAL_STATE_UPDATED = f"{DOMAIN}_state_updated"
 EVENT_BUTTON_PRESSED = f"{DOMAIN}_button"
+SERVICE_SET_LED = "set_led"

@@ -68,7 +68,11 @@ docker exec -i homeassistant python - --address <HUB_BLE_MAC> \
 
 В HACS-интеграции эти же команды отправляет config flow (`ble.py`) через
 HA Bluetooth (`bleak_retry_connector`). **Важно:** для BLE-привязки хаб
-должен быть в режиме сопряжения; без кнопки он не рекламируется.
+должен быть в режиме сопряжения (реклама `CleverHubV3`). По разбору прошивки
+2.0.0.7 short press сам `startAdvertising()` не вызывает — кнопка шлёт событие
+`subsystem=0x05` и делает RGB/beep-индикацию, а long press переключает
+advertising только если `BleDriver` уже в состоянии 1/2 (см. `hardware.md`,
+раздел про кнопку); механизм включения рекламы из idle требует проверки.
 
 ## Как использовать
 
